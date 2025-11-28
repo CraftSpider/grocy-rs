@@ -63,10 +63,8 @@ pub struct Stock {
     pub opened_date: Option<NaiveDate>,
     #[serde(with = "de::ymd_hms_opt")]
     pub row_created_timestamp: Option<NaiveDateTime>,
-    // TODO: Id<T>
-    pub location_id: u64,
-    // TODO: Id<T>
-    pub shopping_location_id: Option<u64>,
+    pub location_id: Id<Location>,
+    pub shopping_location_id: Option<Id<Location>>,
     pub note: Option<String>,
 }
 
@@ -104,10 +102,8 @@ pub struct Product {
     pub product_group_id: Option<u64>,
     #[serde(with = "de::int_bool")]
     pub active: bool,
-    // TODO: Id<Location>
-    pub location_id: u64,
-    // TODO: Id<T>
-    pub shopping_location_id: Option<u64>,
+    pub location_id: Id<Location>,
+    pub shopping_location_id: Option<Id<Location>>,
     // TODO: Id<T>
     pub qu_id_purchase: u64,
     // TODO: Id<T>
@@ -138,8 +134,7 @@ pub struct Product {
     pub treat_opened_as_out_of_stock: bool,
     #[serde(with = "de::int_bool")]
     pub no_own_stock: bool,
-    // TODO: Id<Location>
-    pub default_consume_location_id: Option<u64>,
+    pub default_consume_location_id: Option<Id<Location>>,
     #[serde(with = "de::int_bool")]
     pub move_on_open: bool,
     #[serde(with = "de::ymd_hms")]
@@ -214,6 +209,58 @@ pub struct RecipePos {
 
 impl Object for RecipePos {
     const TYPE: &'static str = "recipes_pos";
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct Location {
+    id: Id<Location>,
+    name: String,
+    decsription: Option<String>,
+    #[serde(with = "de::ymd_hms")]
+    row_created_timestamp: NaiveDateTime,
+    #[serde(with = "de::int_bool")]
+    is_freezer: bool,
+    #[serde(with = "de::int_bool")]
+    active: bool,
+}
+
+impl Object for Location {
+    const TYPE: &'static str = "locations";
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct QuantityUnit {
+    id: Id<QuantityUnit>,
+    name: String,
+    description: Option<String>,
+    #[serde(with = "de::ymd_hms")]
+    row_created_timestamp: NaiveDateTime,
+    name_plural: String,
+    plural_forms: Option<Vec<String>>,
+    #[serde(with = "de::int_bool")]
+    active: bool,
+}
+
+impl Object for QuantityUnit {
+    const TYPE: &'static str = "quantity_units";
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct QuantityUnitConversion {
+    id: Id<QuantityUnitConversion>,
+    from_qu_id: Id<QuantityUnit>,
+    to_qu_id: Id<QuantityUnit>,
+    factor: f64,
+    product_id: Option<Id<Product>>,
+    #[serde(with = "de::ymd_hms")]
+    row_created_timestamp: NaiveDateTime,
+}
+
+impl Object for QuantityUnitConversion {
+    const TYPE: &'static str = "quantity_unit_conversions";
 }
 
 #[cfg(test)]
